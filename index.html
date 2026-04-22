@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aesthetic Flower Garden</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #e0f4ff 50%, #f0e6ff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            padding-top: 2rem;
+            width: 100%;
+            max-width: 900px;
+            padding: 1rem;
+            box-sizing: border-box;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .music-btn {
+            background: linear-gradient(135deg, #ff69b4, #ff85c1);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            font-family: inherit;
+        }
+
+        .music-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .music-btn.playing {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            color: #d946a6;
+            margin-bottom: 0.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        p {
+            font-size: 1.2rem;
+            color: #6b21a8;
+            margin-bottom: 3rem;
+            font-weight: 300;
+        }
+
+        .flower-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0 1rem;
+            box-sizing: border-box;
+        }
+
+        .flower-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .flower {
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .flower:hover {
+            transform: scale(1.1);
+        }
+
+        .flower-title {
+            font-size: 1rem;
+            color: #6b21a8;
+            font-weight: 500;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 4px 16px rgba(217, 70, 166, 0.3);
+            }
+        }
+
+        /* SVG Flowers */
+        svg {
+            width: 120px;
+            height: 120px;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+        }
+
+        .petal {
+            animation: bloom 2s ease-in-out infinite;
+        }
+
+        .petal:nth-child(1) { animation-delay: 0s; }
+        .petal:nth-child(2) { animation-delay: 0.2s; }
+        .petal:nth-child(3) { animation-delay: 0.4s; }
+        .petal:nth-child(4) { animation-delay: 0.6s; }
+        .petal:nth-child(5) { animation-delay: 0.8s; }
+
+        @keyframes bloom {
+            0%, 100% { opacity: 0.8; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        .center {
+            animation: spin 4s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .floating-petals {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .petal-float {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            opacity: 0.6;
+            animation: float 10s infinite ease-in;
+        }
+
+        @keyframes float {
+            0% {
+                bottom: -20px;
+                opacity: 0.8;
+                transform: translateX(0) rotate(0deg);
+            }
+            50% {
+                opacity: 0.6;
+            }
+            100% {
+                bottom: 100vh;
+                opacity: 0;
+                transform: translateX(100px) rotate(360deg);
+            }
+        }
+
+        }
+
+        .about {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 1.5rem;
+            border-radius: 20px;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .about:hover {
+            transform: scale(1.02);
+        }
+
+        .about p {
+            color: #6b21a8;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin: 0;
+            text-align: center;
+        }
+
+        /* Animated Book Styles */
+        .animated-book {
+            width: 80px;
+            height: 60px;
+            position: relative;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            animation: bookFloat 4s ease-in-out infinite;
+            padding: 15px;
+        }
+
+        .animated-book::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background:
+                radial-gradient(circle at 20% 20%, #daa520 1px, transparent 1px),
+                radial-gradient(circle at 80% 20%, #daa520 1px, transparent 1px),
+                radial-gradient(circle at 20% 80%, #daa520 1px, transparent 1px),
+                radial-gradient(circle at 80% 80%, #daa520 1px, transparent 1px);
+            background-size: 15px 15px;
+            opacity: 0.3;
+            border-radius: 12px;
+            z-index: 0;
+        }
+
+        .animated-book::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 70px;
+            height: 50px;
+            background: linear-gradient(45deg,
+                transparent 0%,
+                rgba(218, 165, 32, 0.1) 25%,
+                transparent 50%,
+                rgba(218, 165, 32, 0.1) 75%,
+                transparent 100%
+            );
+            border-radius: 4px;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        @keyframes bookFloat {
+            0%, 100% { transform: translateY(0) rotateY(0deg); }
+            25% { transform: translateY(-5px) rotateY(2deg); }
+            50% { transform: translateY(-10px) rotateY(0deg); }
+            75% { transform: translateY(-5px) rotateY(-2deg); }
+        }
+
+        .book-cover {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #8b4513, #a0522d, #654321);
+            border-radius: 4px 8px 8px 4px;
+            box-shadow:
+                0 4px 12px rgba(139, 69, 19, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+            border: 2px solid #daa520;
+            z-index: 3;
+            position: relative;
+        }
+
+        .book-cover::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            background:
+                radial-gradient(circle at 30% 30%, rgba(218, 165, 32, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 70% 70%, rgba(184, 134, 11, 0.2) 0%, transparent 50%),
+                linear-gradient(135deg, #f5f5dc, #ede8d0);
+            border-radius: 2px;
+            border: 1px solid rgba(218, 165, 32, 0.5);
+        }
+
+        .book-cover::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            background:
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 3px,
+                    rgba(218, 165, 32, 0.1) 3px,
+                    rgba(218, 165, 32, 0.1) 6px
+                );
+            border-radius: 1px;
+            pointer-events: none;
+        }
+
+        /* Vintage Corner Decorations */
+        .book-cover .corner-decoration {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            border: 2px solid #daa520;
+            opacity: 0.7;
+        }
+
+        .book-cover .corner-decoration.top-left {
+            top: 5px;
+            left: 5px;
+            border-right: none;
+            border-bottom: none;
+            border-top-left-radius: 8px;
+        }
+
+        .book-cover .corner-decoration.top-right {
+            top: 5px;
+            right: 5px;
+            border-left: none;
+            border-bottom: none;
+            border-top-right-radius: 8px;
+        }
+
+        .book-cover .corner-decoration.bottom-left {
+            bottom: 5px;
+            left: 5px;
+            border-right: none;
+            border-top: none;
+            border-bottom-left-radius: 8px;
+        }
+
+        .book-cover .corner-decoration.bottom-right {
+            bottom: 5px;
+            right: 5px;
+            border-left: none;
+            border-top: none;
+            border-bottom-right-radius: 8px;
+        }
+
+        .book-pages {
+            position: absolute;
+            width: 70px;
+            height: 50px;
+            top: 5px;
+            left: 5px;
+            z-index: 2;
+        }
+
+        .page {
+            position: absolute;
+            background: #f9fafb;
+            border-radius: 1px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .page1 {
+            width: 65px;
+            height: 45px;
+            top: 2px;
+            left: 2px;
+            animation: pageFlip1 3s ease-in-out infinite;
+        }
+
+        .page2 {
+            width: 60px;
+            height: 40px;
+            top: 4px;
+            left: 4px;
+            animation: pageFlip2 3s ease-in-out infinite 0.5s;
+        }
+
+        .page3 {
+            width: 55px;
+            height: 35px;
+            top: 6px;
+            left: 6px;
+            animation: pageFlip3 3s ease-in-out infinite 1s;
+        }
+
+        @keyframes pageFlip1 {
+            0%, 100% { transform: rotateY(0deg) scaleX(1); }
+            50% { transform: rotateY(15deg) scaleX(0.95); }
+        }
+
+        @keyframes pageFlip2 {
+            0%, 100% { transform: rotateY(0deg) scaleX(1); }
+            50% { transform: rotateY(20deg) scaleX(0.9); }
+        }
+
+        @keyframes pageFlip3 {
+            0%, 100% { transform: rotateY(0deg) scaleX(1); }
+            50% { transform: rotateY(25deg) scaleX(0.85); }
+        }
+
+        .book-spine {
+            position: absolute;
+            width: 8px;
+            height: 100%;
+            background:
+                linear-gradient(to right,
+                    #654321,
+                    #8b4513,
+                    #daa520,
+                    #8b4513,
+                    #654321
+                );
+            left: -4px;
+            border-radius: 4px 0 0 4px;
+            z-index: 1;
+            box-shadow:
+                -3px 0 6px rgba(0, 0, 0, 0.3),
+                inset 1px 0 0 rgba(255, 255, 255, 0.3),
+                inset -1px 0 0 rgba(0, 0, 0, 0.2);
+            border-left: 1px solid #daa520;
+            position: relative;
+        }
+
+        .book-spine::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 2px;
+            width: 2px;
+            height: calc(100% - 20px);
+            background: repeating-linear-gradient(
+                to bottom,
+                #daa520 0px,
+                #daa520 2px,
+                transparent 2px,
+                transparent 6px
+            );
+            opacity: 0.6;
+        }
+
+        .book-spine::after {
+            content: '📚';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(90deg);
+            font-size: 10px;
+            opacity: 0.4;
+            color: #daa520;
+        }
+
+        .animated-book:hover {
+            animation: bookFloat 2s ease-in-out infinite, bookOpen 0.6s ease-in-out;
+        }
+
+        @keyframes bookOpen {
+            0% { transform: translateY(0) rotateY(0deg) scale(1); }
+            50% { transform: translateY(-8px) rotateY(10deg) scale(1.05); }
+            100% { transform: translateY(0) rotateY(0deg) scale(1); }
+        }
+
+        /* Animated Birds Styles */
+        .animated-birds {
+            position: absolute;
+            width: 160px;
+            height: 120px;
+            top: -50px;
+            left: -40px;
+            z-index: 4;
+        }
+
+        .bird {
+            position: absolute;
+            width: 30px;
+            height: 20px;
+        }
+
+        .bird1 {
+            top: 0;
+            left: 0;
+            animation: flyAround1 10s linear infinite;
+        }
+
+        .bird2 {
+            top: 20px;
+            right: 0;
+            animation: flyAround2 12s linear infinite reverse;
+        }
+
+        .bird3 {
+            bottom: 0;
+            left: 20px;
+            animation: flyAround3 14s linear infinite;
+        }
+
+        .bird4 {
+            top: 30px;
+            left: 40px;
+            animation: flyAround4 16s linear infinite reverse;
+        }
+
+        @keyframes flyAround1 {
+            0% { transform: translateX(40px) translateY(20px) rotate(45deg); }
+            12.5% { transform: translateX(50px) translateY(10px) rotate(30deg); }
+            25% { transform: translateX(40px) translateY(0px) rotate(0deg); }
+            37.5% { transform: translateX(20px) translateY(-10px) rotate(-30deg); }
+            50% { transform: translateX(0px) translateY(0px) rotate(-45deg); }
+            62.5% { transform: translateX(-20px) translateY(10px) rotate(-60deg); }
+            75% { transform: translateX(0px) translateY(20px) rotate(-30deg); }
+            87.5% { transform: translateX(20px) translateY(30px) rotate(0deg); }
+            100% { transform: translateX(40px) translateY(20px) rotate(45deg); }
+        }
+
+        @keyframes flyAround2 {
+            0% { transform: translateX(-30px) translateY(30px) rotate(-45deg); }
+            12.5% { transform: translateX(-40px) translateY(20px) rotate(-60deg); }
+            25% { transform: translateX(-30px) translateY(10px) rotate(-90deg); }
+            37.5% { transform: translateX(-10px) translateY(0px) rotate(-120deg); }
+            50% { transform: translateX(10px) translateY(-10px) rotate(-150deg); }
+            62.5% { transform: translateX(30px) translateY(0px) rotate(150deg); }
+            75% { transform: translateX(40px) translateY(10px) rotate(120deg); }
+            87.5% { transform: translateX(30px) translateY(20px) rotate(90deg); }
+            100% { transform: translateX(-30px) translateY(30px) rotate(-45deg); }
+        }
+
+        @keyframes flyAround3 {
+            0% { transform: translateX(50px) translateY(-20px) rotate(90deg); }
+            12.5% { transform: translateX(40px) translateY(-30px) rotate(60deg); }
+            25% { transform: translateX(20px) translateY(-40px) rotate(30deg); }
+            37.5% { transform: translateX(0px) translateY(-30px) rotate(0deg); }
+            50% { transform: translateX(-20px) translateY(-20px) rotate(-30deg); }
+            62.5% { transform: translateX(-40px) translateY(-10px) rotate(-60deg); }
+            75% { transform: translateX(-20px) translateY(0px) rotate(-30deg); }
+            87.5% { transform: translateX(0px) translateY(-10px) rotate(0deg); }
+            100% { transform: translateX(50px) translateY(-20px) rotate(90deg); }
+        }
+
+        @keyframes flyAround4 {
+            0% { transform: translateX(-20px) translateY(-30px) rotate(0deg); }
+            12.5% { transform: translateX(-10px) translateY(-40px) rotate(30deg); }
+            25% { transform: translateX(10px) translateY(-50px) rotate(60deg); }
+            37.5% { transform: translateX(30px) translateY(-40px) rotate(90deg); }
+            50% { transform: translateX(40px) translateY(-20px) rotate(120deg); }
+            62.5% { transform: translateX(30px) translateY(0px) rotate(150deg); }
+            75% { transform: translateX(10px) translateY(-10px) rotate(180deg); }
+            87.5% { transform: translateX(-10px) translateY(-20px) rotate(-150deg); }
+            100% { transform: translateX(-20px) translateY(-30px) rotate(0deg); }
+        }
+
+        .bird-body {
+            position: absolute;
+            width: 20px;
+            height: 12px;
+            background: #ff6b6b;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        }
+
+        .bird1 .bird-body { background: #ff6b6b; }
+        .bird2 .bird-body { background: #4ecdc4; }
+        .bird3 .bird-body { background: #ffe66d; }
+        .bird4 .bird-body { background: #dda0dd; }
+
+        .bird-wing {
+            position: absolute;
+            width: 15px;
+            height: 8px;
+            background: #4ecdc4;
+            border-radius: 50%;
+            top: 2px;
+            left: 5px;
+            animation: flap 0.3s ease-in-out infinite alternate;
+        }
+
+        .bird1 .bird-wing { background: #ff85c1; }
+        .bird2 .bird-wing { background: #45b7d1; }
+        .bird3 .bird-wing { background: #ffb347; }
+        .bird4 .bird-wing { background: #ba55d3; }
+
+        @keyframes flap {
+            0% { transform: scaleY(1) rotate(-10deg); }
+            100% { transform: scaleY(0.7) rotate(10deg); }
+        }
+
+        .bird-eye {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #000;
+            border-radius: 50%;
+            top: 3px;
+            left: 12px;
+        }
+
+        .bird-beak {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 4px solid #ffa500;
+            border-top: 2px solid transparent;
+            border-bottom: 2px solid transparent;
+            top: 5px;
+            left: 18px;
+        }
+
+        .book-decoration {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        .decoration-ribbon {
+            width: 40px;
+            height: 6px;
+            background: linear-gradient(90deg, #daa520, #ffd700, #daa520);
+            border-radius: 3px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .decoration-ribbon::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(90deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            border-radius: 3px;
+        }
+
+        .decoration-bow {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 12px;
+        }
+
+        .decoration-bow::before,
+        .decoration-bow::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 12px;
+            background: #daa520;
+            border-radius: 50% 50% 0 50%;
+            top: 0;
+        }
+
+        .decoration-bow::before {
+            left: 2px;
+            transform: rotate(-15deg);
+        }
+
+        .decoration-bow::after {
+            right: 2px;
+            transform: rotate(15deg);
+        }
+
+        .decoration-bow::after {
+            content: '';
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            background: #daa520;
+            border-radius: 50%;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        .about-modal {
+            display: none;
+            position: fixed;
+            z-index: 1500;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .about-modal-content {
+            background: linear-gradient(135deg, #fff5f9 0%, #f0f7ff 100%);
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        .about-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-modal-header h2 {
+            color: #d946a6;
+            font-size: 1.8rem;
+            margin: 0;
+        }
+
+        .about-modal p {
+            color: #6b21a8;
+            font-size: 1rem;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        /* Icon Modal Styles */
+        .icon-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #fff5f9 0%, #f0f7ff 100%);
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            color: #d946a6;
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .close-btn {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #d946a6;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: transform 0.2s ease;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.2) rotate(90deg);
+        }
+
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 1rem;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .icon-item:hover {
+            transform: scale(1.15) rotate(5deg);
+            background: rgba(217, 70, 166, 0.1);
+            box-shadow: 0 8px 16px rgba(217, 70, 166, 0.2);
+        }
+
+        .icon {
+            font-size: 3rem;
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .icon-name {
+            font-size: 0.85rem;
+            color: #6b21a8;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .icon-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #d946a6, #a21caf);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            animation: slideUp 0.3s ease, slideDown 0.3s ease 2.7s;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+                margin-bottom: 0.3rem;
+            }
+
+            p {
+                font-size: 1rem;
+                margin-bottom: 2rem;
+            }
+
+            .container {
+                padding: 1rem 0.5rem;
+                padding-top: 1.5rem;
+            }
+
+            .flower-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2rem;
+                margin-bottom: 2rem;
+                padding: 0 0.5rem;
+            }
+
+            .flower {
+                width: 100%;
+            }
+
+            svg {
+                width: 90px !important;
+                height: 90px !important;
+            }
+
+            .flower-title {
+                font-size: 0.9rem;
+                padding: 0.3rem 0.8rem;
+            }
+
+            .header-controls {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .music-btn {
+                font-size: 0.8rem;
+                padding: 0.4rem 0.8rem;
+            }
+
+            .about {
+                max-width: 350px;
+                padding: 1rem;
+                margin: 0 auto 2rem;
+            }
+
+            .animated-book {
+                width: 60px;
+                height: 45px;
+                padding: 10px;
+            }
+
+            .animated-birds {
+                width: 120px;
+                height: 90px;
+                top: -35px;
+                left: -30px;
+            }
+
+            .modal-content {
+                width: 90%;
+                max-width: 500px;
+                padding: 1.5rem;
+                margin: 20% auto;
+            }
+
+            .modal-header h2 {
+                font-size: 1.5rem;
+            }
+
+            .about-modal-content {
+                width: 90%;
+                max-width: 500px;
+                padding: 1.5rem;
+                margin: 20% auto;
+            }
+
+            .about-modal-header h2 {
+                font-size: 1.5rem;
+            }
+
+            .about-modal p {
+                font-size: 0.9rem;
+            }
+
+            .icon-grid {
+                grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+                gap: 1rem;
+            }
+
+            .icon {
+                font-size: 2.5rem;
+            }
+
+            .icon-name {
+                font-size: 0.75rem;
+            }
+
+            .toast {
+                font-size: 0.9rem;
+                padding: 0.8rem 1rem;
+                bottom: 10px;
+                right: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            p {
+                font-size: 0.9rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .container {
+                padding: 0.5rem;
+                padding-top: 1rem;
+            }
+
+            .header-controls {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .music-btn {
+                font-size: 0.8rem;
+                padding: 0.4rem 0.8rem;
+            }
+
+            .flower-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            svg {
+                width: 80px !important;
+                height: 80px !important;
+            }
+
+            .flower-title {
+                font-size: 0.85rem;
+            }
+
+            .about {
+                max-width: 280px;
+                padding: 0.8rem;
+                margin: 0 auto 1.5rem;
+            }
+
+            .about p {
+                font-size: 0.8rem;
+            }
+
+            .animated-book {
+                width: 50px;
+                height: 38px;
+                padding: 8px;
+            }
+
+            .animated-birds {
+                width: 100px;
+                height: 75px;
+                top: -30px;
+                left: -25px;
+            }
+
+            .bird {
+                width: 25px;
+                height: 16px;
+            }
+
+            .bird-body {
+                width: 18px;
+                height: 10px;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-width: none;
+                padding: 1.2rem;
+                margin: 30% auto;
+            }
+
+            .modal-header h2 {
+                font-size: 1.2rem;
+            }
+
+            .close-btn {
+                font-size: 1.5rem;
+            }
+
+            .about-modal-content {
+                width: 95%;
+                max-width: none;
+                padding: 1.2rem;
+                margin: 30% auto;
+            }
+
+            .about-modal-header h2 {
+                font-size: 1.2rem;
+            }
+
+            .about-modal p {
+                font-size: 0.85rem;
+            }
+
+            .icon-grid {
+                grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+                gap: 0.8rem;
+            }
+
+            .icon {
+                font-size: 2rem;
+            }
+
+            .icon-name {
+                font-size: 0.7rem;
+            }
+
+            .icon-item {
+                padding: 0.7rem;
+            }
+
+            .toast {
+                font-size: 0.85rem;
+                padding: 0.7rem 0.9rem;
+                bottom: 8px;
+                right: 8px;
+            }
+        }
+
+        @media (max-width: 320px) {
+            h1 {
+                font-size: 1.4rem;
+                letter-spacing: 1px;
+            }
+
+            p {
+                font-size: 0.8rem;
+            }
+
+            .header-controls {
+                flex-direction: column;
+                gap: 0.3rem;
+            }
+
+            .music-btn {
+                font-size: 0.75rem;
+                padding: 0.3rem 0.6rem;
+            }
+
+            .flower-grid {
+                gap: 1rem;
+            }
+
+            svg {
+                width: 70px !important;
+                height: 70px !important;
+            }
+
+            .animated-book {
+                width: 45px;
+                height: 34px;
+            }
+
+            .icon-grid {
+                grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+                gap: 0.6rem;
+            }
+
+            .icon {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-petals" id="petals"></div>
+
+    <!-- About Modal -->
+    <div class="about-modal" id="aboutModal">
+        <div class="about-modal-content">
+            <div class="about-modal-header">
+                <h2>✨ About This Space ✨</h2>
+                <button class="close-btn" id="closeAboutModal">&times;</button>
+            </div>
+            <p>In a world full of noise, this space keeps things simple. Each icon is a quiet expression—small, intentional, and open to interpretation. Take your time, explore slowly, and let the details speak for themselves.</p>
+        </div>
+    </div>
+
+    <!-- Icon Modal -->
+    <div class="icon-modal" id="iconModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✨ Amazing Icons ✨</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <p style="color: #6b21a8; text-align: center; margin-bottom: 1rem;">Click any icon to celebrate! 🎉</p>
+            <div class="icon-grid" id="iconGrid"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header-controls">
+            <h1>🌸 Flower Garden 🌸</h1>
+            <button id="musicToggle" class="music-btn">🎵 Music</button>
+        </div>
+        <p>tap on the flowers to explore cute icons! 🌸</p>
+
+        <div class="about" id="aboutBox">
+            <div class="animated-book">
+                <div class="animated-birds">
+                    <div class="bird bird1">
+                        <div class="bird-body">
+                            <div class="bird-wing"></div>
+                            <div class="bird-eye"></div>
+                            <div class="bird-beak"></div>
+                        </div>
+                    </div>
+                    <div class="bird bird2">
+                        <div class="bird-body">
+                            <div class="bird-wing"></div>
+                            <div class="bird-eye"></div>
+                            <div class="bird-beak"></div>
+                        </div>
+                    </div>
+                    <div class="bird bird3">
+                        <div class="bird-body">
+                            <div class="bird-wing"></div>
+                            <div class="bird-eye"></div>
+                            <div class="bird-beak"></div>
+                        </div>
+                    </div>
+                    <div class="bird bird4">
+                        <div class="bird-body">
+                            <div class="bird-wing"></div>
+                            <div class="bird-eye"></div>
+                            <div class="bird-beak"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="book-cover">
+                    <div class="corner-decoration top-left"></div>
+                    <div class="corner-decoration top-right"></div>
+                    <div class="corner-decoration bottom-left"></div>
+                    <div class="corner-decoration bottom-right"></div>
+                </div>
+                <div class="book-pages">
+                    <div class="page page1"></div>
+                    <div class="page page2"></div>
+                    <div class="page page3"></div>
+                </div>
+                <div class="book-spine"></div>
+                <div class="book-decoration">
+                    <div class="decoration-ribbon"></div>
+                    <div class="decoration-bow"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flower-grid">
+            <div class="flower-container">
+                <div class="flower">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <circle class="petal" cx="50" cy="30" r="15" fill="#ff4444"/>
+                        <circle class="petal" cx="70" cy="40" r="15" fill="#ff6666"/>
+                        <circle class="petal" cx="70" cy="60" r="15" fill="#ff4444"/>
+                        <circle class="petal" cx="50" cy="70" r="15" fill="#ff6666"/>
+                        <circle class="petal" cx="30" cy="60" r="15" fill="#ff4444"/>
+                        <circle class="center" cx="50" cy="50" r="12" fill="#ffd700"/>
+                    </svg>
+                </div>
+                <div class="flower-title">🍎 Fruits</div>
+            </div>
+
+            <div class="flower-container">
+                <div class="flower">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <circle class="petal" cx="50" cy="25" r="12" fill="#ff69b4"/>
+                        <circle class="petal" cx="65" cy="35" r="12" fill="#ff85c1"/>
+                        <circle class="petal" cx="75" cy="50" r="12" fill="#ff69b4"/>
+                        <circle class="petal" cx="65" cy="65" r="12" fill="#ff85c1"/>
+                        <circle class="petal" cx="50" cy="75" r="12" fill="#ff69b4"/>
+                        <circle class="petal" cx="35" cy="65" r="12" fill="#ff85c1"/>
+                        <circle class="petal" cx="25" cy="50" r="12" fill="#ff69b4"/>
+                        <circle class="petal" cx="35" cy="35" r="12" fill="#ff85c1"/>
+                        <circle class="center" cx="50" cy="50" r="10" fill="#9d4edd"/>
+                    </svg>
+                </div>
+                <div class="flower-title">❤️ Hearts</div>
+            </div>
+
+            <div class="flower-container">
+                <div class="flower">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <circle class="petal" cx="50" cy="20" r="14" fill="#ffffff"/>
+                        <circle class="petal" cx="72" cy="30" r="14" fill="#f8f8f8"/>
+                        <circle class="petal" cx="80" cy="50" r="14" fill="#ffffff"/>
+                        <circle class="petal" cx="72" cy="70" r="14" fill="#f8f8f8"/>
+                        <circle class="petal" cx="50" cy="80" r="14" fill="#ffffff"/>
+                        <circle class="petal" cx="28" cy="70" r="14" fill="#f8f8f8"/>
+                        <circle class="petal" cx="20" cy="50" r="14" fill="#ffffff"/>
+                        <circle class="petal" cx="28" cy="30" r="14" fill="#f8f8f8"/>
+                        <circle class="center" cx="50" cy="50" r="11" fill="#ffb6d9"/>
+                    </svg>
+                </div>
+                <div class="flower-title">🌸 Flowers</div>
+            </div>
+
+            <div class="flower-container">
+                <div class="flower">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <circle class="petal" cx="50" cy="28" r="13" fill="#b589d6"/>
+                        <circle class="petal" cx="68" cy="38" r="13" fill="#d4a5e0"/>
+                        <circle class="petal" cx="72" cy="58" r="13" fill="#b589d6"/>
+                        <circle class="petal" cx="68" cy="72" r="13" fill="#d4a5e0"/>
+                        <circle class="petal" cx="50" cy="72" r="13" fill="#b589d6"/>
+                        <circle class="petal" cx="32" cy="72" r="13" fill="#d4a5e0"/>
+                        <circle class="petal" cx="28" cy="58" r="13" fill="#b589d6"/>
+                        <circle class="petal" cx="32" cy="38" r="13" fill="#d4a5e0"/>
+                        <circle class="center" cx="50" cy="50" r="10" fill="#8b5fbf"/>
+                    </svg>
+                </div>
+                <div class="flower-title">🦋 Animals</div>
+            </div>
+
+            <div class="flower-container">
+                <div class="flower">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <circle class="petal" cx="50" cy="25" r="12" fill="#87ceeb"/>
+                        <circle class="petal" cx="68" cy="32" r="12" fill="#b0e0e6"/>
+                        <circle class="petal" cx="75" cy="50" r="12" fill="#87ceeb"/>
+                        <circle class="petal" cx="68" cy="68" r="12" fill="#b0e0e6"/>
+                        <circle class="petal" cx="50" cy="75" r="12" fill="#87ceeb"/>
+                        <circle class="petal" cx="32" cy="68" r="12" fill="#b0e0e6"/>
+                        <circle class="petal" cx="25" cy="50" r="12" fill="#87ceeb"/>
+                        <circle class="petal" cx="32" cy="32" r="12" fill="#b0e0e6"/>
+                        <circle class="center" cx="50" cy="50" r="9" fill="#00bfff"/>
+                    </svg>
+                </div>
+                <div class="flower-title">🚗 Cars</div>
+            </div>
+
+            <div class="flower-container">
+                <div class="flower">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <circle class="petal" cx="50" cy="22" r="11" fill="#98fb98"/>
+                        <circle class="petal" cx="72" cy="28" r="11" fill="#90ee90"/>
+                        <circle class="petal" cx="78" cy="50" r="11" fill="#98fb98"/>
+                        <circle class="petal" cx="72" cy="72" r="11" fill="#90ee90"/>
+                        <circle class="petal" cx="50" cy="78" r="11" fill="#98fb98"/>
+                        <circle class="petal" cx="28" cy="72" r="11" fill="#90ee90"/>
+                        <circle class="petal" cx="22" cy="50" r="11" fill="#98fb98"/>
+                        <circle class="petal" cx="28" cy="28" r="11" fill="#90ee90"/>
+                        <circle class="center" cx="50" cy="50" r="8" fill="#7cb342"/>
+                    </svg>
+                </div>
+                <div class="flower-title">🌿 Nature</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Background Music Audio Element -->
+    <audio id="backgroundMusic" loop preload="auto">
+        <source src="geoffharvey-little-creatures-cute-theme-386992.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        // About modal functionality
+        const aboutModal = document.getElementById('aboutModal');
+        const aboutBox = document.getElementById('aboutBox');
+        const closeAboutBtn = document.getElementById('closeAboutModal');
+
+        // Open about modal when clicking the about box
+        aboutBox.addEventListener('click', () => {
+            aboutModal.style.display = 'flex';
+            aboutModal.style.alignItems = 'center';
+            aboutModal.style.justifyContent = 'center';
+        });
+
+        // Close about modal
+        closeAboutBtn.addEventListener('click', () => {
+            aboutModal.style.display = 'none';
+        });
+
+        // Close about modal when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === aboutModal) {
+                aboutModal.style.display = 'none';
+            }
+        });
+
+        // Background Music System
+        let backgroundMusic;
+        let isMusicPlaying = false;
+        let musicInitialized = false;
+
+        // Initialize audio
+        function initAudio() {
+            backgroundMusic = document.getElementById('backgroundMusic');
+            musicInitialized = true;
+            console.log('Background music initialized');
+        }
+
+        // Start background music
+        function startBackgroundMusic() {
+            if (!musicInitialized) {
+                initAudio();
+            }
+
+            if (backgroundMusic) {
+                // Play with a promise to handle autoplay restrictions
+                const playPromise = backgroundMusic.play();
+
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        isMusicPlaying = true;
+                        updateMusicButton();
+                        console.log('Music started playing');
+                    }).catch(error => {
+                        console.log('Autoplay prevented:', error);
+                        // Show user they need to interact first
+                        alert('Please click the music button again after interacting with the page.');
+                    });
+                }
+            }
+        }
+
+        // Stop background music
+        function stopBackgroundMusic() {
+            if (backgroundMusic) {
+                backgroundMusic.pause();
+                backgroundMusic.currentTime = 0;
+            }
+            isMusicPlaying = false;
+            updateMusicButton();
+        }
+
+        // Toggle music
+        function toggleMusic() {
+            if (!musicInitialized) {
+                initAudio();
+            }
+
+            if (isMusicPlaying) {
+                stopBackgroundMusic();
+            } else {
+                startBackgroundMusic();
+            }
+        }
+
+        // Update music button appearance
+        function updateMusicButton() {
+            const musicBtn = document.getElementById('musicToggle');
+            if (isMusicPlaying) {
+                musicBtn.textContent = '🔊 Music ON';
+                musicBtn.classList.add('playing');
+            } else {
+                musicBtn.textContent = '🎵 Music OFF';
+                musicBtn.classList.remove('playing');
+            }
+        }
+
+        // Initialize music button
+        document.addEventListener('DOMContentLoaded', () => {
+            const musicBtn = document.getElementById('musicToggle');
+            musicBtn.addEventListener('click', toggleMusic);
+            updateMusicButton();
+
+            // Initialize audio on first user interaction (required for mobile autoplay)
+            const initAudioOnInteraction = () => {
+                if (!musicInitialized) {
+                    initAudio();
+                }
+            };
+
+            document.addEventListener('click', initAudioOnInteraction, { once: true });
+            document.addEventListener('touchstart', initAudioOnInteraction, { once: true });
+            document.addEventListener('keydown', initAudioOnInteraction, { once: true });
+        });
+
+        // Separate icon categories for each flower
+        const flowerIcons = [
+            { emoji: '🌸', name: 'Flower' },
+            { emoji: '🌺', name: 'Hibiscus' },
+            { emoji: '🌼', name: 'Daisy' },
+            { emoji: '🌻', name: 'Sunflower' },
+            { emoji: '🌷', name: 'Tulip' },
+            { emoji: '🌹', name: 'Rose' },
+            { emoji: '💐', name: 'Bouquet' }
+        ];
+
+        const animalIcons = [
+            { emoji: '🦋', name: 'Butterfly' },
+            { emoji: '🦜', name: 'Parrot' },
+            { emoji: '🐝', name: 'Bee' },
+            { emoji: '🦚', name: 'Peacock' },
+            { emoji: '🐦', name: 'Bird' },
+            { emoji: '🦗', name: 'Cricket' },
+            { emoji: '🐛', name: 'Caterpillar' },
+            { emoji: '🦗', name: 'Grasshopper' }
+        ];
+
+        const fruitIcons = [
+            { emoji: '🍎', name: 'Apple' },
+            { emoji: '🍊', name: 'Orange' },
+            { emoji: '🍋', name: 'Lemon' },
+            { emoji: '🍌', name: 'Banana' },
+            { emoji: '🍓', name: 'Strawberry' },
+            { emoji: '🍇', name: 'Grapes' },
+            { emoji: '🍑', name: 'Peach' },
+            { emoji: '🍒', name: 'Cherries' },
+            { emoji: '🥝', name: 'Kiwi' },
+            { emoji: '🍉', name: 'Watermelon' }
+        ];
+
+        const carIcons = [
+            { emoji: '🚗', name: 'Car' },
+            { emoji: '🚕', name: 'Taxi' },
+            { emoji: '🚙', name: 'SUV' },
+            { emoji: '🏎️', name: 'Race Car' },
+            { emoji: '🚓', name: 'Police Car' },
+            { emoji: '🚑', name: 'Ambulance' },
+            { emoji: '🚒', name: 'Fire Truck' },
+            { emoji: '🚐', name: 'Van' },
+            { emoji: '🚚', name: 'Truck' },
+            { emoji: '🚛', name: 'Semi Truck' }
+        ];
+
+        const heartIcons = [
+            { emoji: '❤️', name: 'Red Heart' },
+            { emoji: '💛', name: 'Yellow Heart' },
+            { emoji: '💚', name: 'Green Heart' },
+            { emoji: '💙', name: 'Blue Heart' },
+            { emoji: '💜', name: 'Purple Heart' },
+            { emoji: '🧡', name: 'Orange Heart' },
+            { emoji: '🤍', name: 'White Heart' },
+            { emoji: '🤎', name: 'Brown Heart' },
+            { emoji: '💖', name: 'Sparkling Heart' },
+            { emoji: '💕', name: 'Two Hearts' }
+        ];
+
+        const natureIcons = [
+            { emoji: '🌿', name: 'Leaf' },
+            { emoji: '🍀', name: 'Four Leaf Clover' },
+            { emoji: '🌱', name: 'Seedling' },
+            { emoji: '🌲', name: 'Evergreen Tree' },
+            { emoji: '🌳', name: 'Deciduous Tree' },
+            { emoji: '🌴', name: 'Palm Tree' },
+            { emoji: '🌵', name: 'Cactus' },
+            { emoji: '🌾', name: 'Wheat' },
+            { emoji: '🌺', name: 'Hibiscus' },
+            { emoji: '🌻', name: 'Sunflower' },
+            { emoji: '🌞', name: 'Sun' },
+            { emoji: '⛅', name: 'Partly Cloudy' },
+            { emoji: '💧', name: 'Water Drop' },
+            { emoji: '🏔️', name: 'Mountain' },
+            { emoji: '🌊', name: 'Water Wave' },
+            { emoji: '🍃', name: 'Leaf Fluttering' }
+        ];
+
+        // Modal functionality
+        const modal = document.getElementById('iconModal');
+        const closeBtn = document.getElementById('closeModal');
+        const iconGrid = document.getElementById('iconGrid');
+
+        // Populate icon grid based on category
+        function populateIcons(category) {
+            let iconArray = flowerIcons;
+            let title = '✨ Flower Icons ✨';
+
+            if (category === 'animal') {
+                iconArray = animalIcons;
+                title = '🦋 Animal Icons 🦋';
+            } else if (category === 'fruit') {
+                iconArray = fruitIcons;
+                title = '🍎 Fruit Icons 🍎';
+            } else if (category === 'car') {
+                iconArray = carIcons;
+                title = '🚗 Car Icons 🚗';
+            } else if (category === 'heart') {
+                iconArray = heartIcons;
+                title = '💖 Heart Icons 💖';
+            } else if (category === 'green') {
+                iconArray = natureIcons;
+                title = '🌿 Nature Icons 🌿';
+            }
+
+            document.querySelector('.modal-header h2').textContent = title;
+            iconGrid.innerHTML = '';
+            iconArray.forEach(item => {
+                const iconElement = document.createElement('div');
+                iconElement.className = 'icon-item';
+                iconElement.innerHTML = `
+                    <div class="icon">${item.emoji}</div>
+                    <div class="icon-name">${item.name}</div>
+                `;
+                iconElement.addEventListener('click', () => {
+                    copyToClipboard(item.emoji, item.name);
+                    celebrateIcon(item.emoji);
+                });
+                iconGrid.appendChild(iconElement);
+            });
+        }
+
+        // Copy to clipboard function
+        function copyToClipboard(emoji, name) {
+            navigator.clipboard.writeText(emoji).then(() => {
+                showToast(`${emoji} Copied!`);
+            }).catch(() => {
+                // Fallback for older browsers
+                const textarea = document.createElement('textarea');
+                textarea.value = emoji;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast(`${emoji} Copied!`);
+            });
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Celebrate when icon is clicked
+        function celebrateIcon(emoji) {
+            for (let i = 0; i < 15; i++) {
+                const celebrate = document.createElement('div');
+                celebrate.className = 'petal-float';
+                celebrate.style.left = Math.random() * 100 + '%';
+                celebrate.style.top = Math.random() * 100 + '%';
+                celebrate.style.animationDuration = (2 + Math.random() * 3) + 's';
+                celebrate.innerHTML = emoji;
+                celebrate.style.fontSize = (20 + Math.random() * 30) + 'px';
+                document.getElementById('petals').appendChild(celebrate);
+                
+                setTimeout(() => celebrate.remove(), 5000);
+            }
+        }
+
+        // Open modal when clicking flowers - with category based on flower index
+        document.querySelectorAll('.flower').forEach((flower, index) => {
+            let category = 'flower';
+            if (index === 5) category = 'green';      // Last flower (green) = green icons
+            else if (index === 4) category = 'fruit';  // 5th flower (blue) = fruits
+            else if (index === 3) category = 'green';  // 4th flower (purple) = green icons
+            else if (index === 1 || index === 2) category = 'animal'; // Pink/magenta flowers = animals (we'll adjust)
+
+            // Better mapping:
+            // Flower 0 (red) = fruits
+            // Flower 1 (pink) = hearts
+            // Flower 2 (white) = flowers
+            // Flower 3 (purple) = animals
+            // Flower 4 (blue) = cars
+            // Flower 5 (green) = green/nature
+
+            const categoryMap = ['fruit', 'heart', 'flower', 'animal', 'car', 'green'];
+            category = categoryMap[index];
+
+            flower.addEventListener('click', (e) => {
+                e.stopPropagation();
+                modal.classList.add('show');
+                populateIcons(category);
+            });
+        });
+
+        // Close modal
+        closeBtn.addEventListener('click', () => {
+            modal.classList.remove('show');
+        });
+
+        // Close when clicking outside modal
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('show');
+            }
+        });
+
+        // Create floating petals
+        const petalsContainer = document.getElementById('petals');
+        const petalColors = ['#ff69b4', '#ff85c1', '#b589d6', '#87ceeb', '#98fb98'];
+
+        function createFloatingPetal() {
+            const petal = document.createElement('div');
+            petal.className = 'petal-float';
+            petal.style.left = Math.random() * 100 + '%';
+            petal.style.animationDuration = (10 + Math.random() * 10) + 's';
+            petal.innerHTML = '🌸';
+            petal.style.fontSize = (15 + Math.random() * 15) + 'px';
+            petal.style.color = petalColors[Math.floor(Math.random() * petalColors.length)];
+            
+            petalsContainer.appendChild(petal);
+
+            setTimeout(() => petal.remove(), 20000);
+        }
+
+        // Create floating petals periodically
+        setInterval(createFloatingPetal, 1000);
+
+
+    </script>
+</body>
+</html>
